@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img alt="Versión" src="https://img.shields.io/badge/versión-1.0.2-d2263a">
+  <img alt="Versión" src="https://img.shields.io/badge/versión-1.0.3-d2263a">
   <img alt="Navegadores" src="https://img.shields.io/badge/Edge%20%7C%20Chrome-Manifest%20V3-ffbf47">
   <img alt="Ingreso" src="https://img.shields.io/badge/ingreso-SSO%20Microsoft-555">
 </p>
@@ -42,7 +42,7 @@
 - Solo tiene acceso a `signarenergy.service-now.com` y `login.microsoftonline.com`.
 - No envía datos a ningún otro servidor.
 
-📄 [Política de privacidad](https://sebasignar.github.io/signar-energy-extension/)
+📄 [Política de privacidad](https://itsignar.github.io/signar-energy-extension/)
 
 ## Instalación
 
@@ -51,7 +51,7 @@ La instala el área de IT en los equipos de Signar Energy por política (`Extens
 | Dato | Valor |
 |---|---|
 | ID | `injajdjomdpeglpdhikmgpalmimkghga` |
-| URL de actualización | `https://sebasignar.github.io/signar-energy-extension/update.xml` |
+| URL de actualización | `https://itsignar.github.io/signar-energy-extension/update.xml` |
 
 ## Contenido del repositorio
 
