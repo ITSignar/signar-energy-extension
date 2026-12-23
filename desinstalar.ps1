@@ -17,8 +17,12 @@ foreach ($base in $EdgeBase, $ChromeBase) {
     $raw = (Get-ItemProperty -Path $base -Name 'ExtensionSettings' -ErrorAction SilentlyContinue).ExtensionSettings
     if (-not [string]::IsNullOrWhiteSpace($raw)) {
       $settings = $raw | ConvertFrom-Json
-      if ($settings.PSObject.Properties[$ExtId]) {
-        $settings.PSObject.Properties.Remove($ExtId)
+      # La entrada de la extensión y las "removed" que haya creado instalar.ps1.
+      $mine = @($settings.PSObject.Properties | Where-Object {
+        $_.Name -eq $ExtId -or $_.Value.blocked_install_message -eq 'Signar Energy: version de prueba anterior' } |
+        ForEach-Object { $_.Name })
+      if ($mine.Count) {
+        foreach ($id in $mine) { $settings.PSObject.Properties.Remove($id) }
         if (@($settings.PSObject.Properties).Count -eq 0) {
           Remove-ItemProperty -Path $base -Name 'ExtensionSettings'
         } else {

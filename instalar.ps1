@@ -9,19 +9,53 @@
       y se vuelve a escribir conservando el resto.
     - ExtensionInstallForcelist: respaldo; si una GPO pisa ExtensionSettings, la extensión
       se sigue instalando (sin anclar).
+
+  Versiones anteriores:
+    - Las instaladas por política tienen el mismo ID: se actualizan solas. override_update_url hace que
+      busquen la actualización en la URL de la política, aunque su manifest apunte a una dirección vieja.
+    - Las cargadas desde una carpeta (modo desarrollador) tienen otro ID en cada PC: se buscan en los
+      perfiles de los usuarios (solo lectura) y se marcan como "removed" para que el navegador las quite.
 #>
 param(
   [string]$EdgeBase   = 'HKLM:\SOFTWARE\Policies\Microsoft\Edge',
-  [string]$ChromeBase = 'HKLM:\SOFTWARE\Policies\Google\Chrome'
+  [string]$ChromeBase = 'HKLM:\SOFTWARE\Policies\Google\Chrome',
+  [string]$UsersRoot  = "$env:SystemDrive\Users"
 )
 $ErrorActionPreference = 'Stop'
 $ExtId     = 'injajdjomdpeglpdhikmgpalmimkghga'
 $UpdateUrl = 'https://itsignar.github.io/signar-energy-extension/update.xml'
 
 $Browsers = @(
-  @{ Name = 'Edge';   Base = $EdgeBase;   PinKey = 'toolbar_state'; PinValue = 'force_shown'  },
-  @{ Name = 'Chrome'; Base = $ChromeBase; PinKey = 'toolbar_pin';   PinValue = 'force_pinned' }
+  @{ Name = 'Edge';   Base = $EdgeBase;   PinKey = 'toolbar_state'; PinValue = 'force_shown';  Data = 'Microsoft\Edge\User Data' },
+  @{ Name = 'Chrome'; Base = $ChromeBase; PinKey = 'toolbar_pin';   PinValue = 'force_pinned'; Data = 'Google\Chrome\User Data' }
 )
+
+# Marca para que desinstalar.ps1 reconozca las entradas "removed" creadas por este script.
+$OldMark = 'Signar Energy: version de prueba anterior'
+
+# IDs de copias de Signar Energy cargadas desde una carpeta (location 4 = "Cargar desempaquetada").
+function Get-SignarUnpackedId([string]$DataDir) {
+  Add-Type -AssemblyName System.Web.Extensions
+  $js = New-Object System.Web.Script.Serialization.JavaScriptSerializer
+  $js.MaxJsonLength = [int]::MaxValue; $js.RecursionLimit = 1000
+  $ids = @()
+  foreach ($file in 'Secure Preferences', 'Preferences') {
+    foreach ($pref in @(Get-ChildItem "$UsersRoot\*\AppData\Local\$DataDir\*\$file" -Force -ErrorAction SilentlyContinue)) {
+      try {
+        $list = $js.DeserializeObject([IO.File]::ReadAllText($pref.FullName))['extensions']['settings']
+        foreach ($id in $list.Keys) {
+          $x = $list[$id]
+          if ($id -eq $ExtId -or $x['location'] -ne 4) { continue }
+          $manifest = Join-Path "$($x['path'])" 'manifest.json'
+          if (-not (Test-Path -LiteralPath $manifest)) { continue }
+          $m = [IO.File]::ReadAllText($manifest)
+          if ($m -match '"name"\s*:\s*"[^"]*Signar' -and $m -match 'signarenergy\.service-now\.com') { $ids += $id }
+        }
+      } catch { }  # perfil sin extensiones o ilegible: se saltea
+    }
+  }
+  $ids | Select-Object -Unique
+}
 
 $failed = $false
 foreach ($b in $Browsers) {
@@ -40,10 +74,17 @@ foreach ($b in $Browsers) {
     $entry = New-Object PSObject -Property ([ordered]@{
       installation_mode = 'force_installed'
       update_url        = $UpdateUrl
+      override_update_url = $true
       $($b.PinKey)      = $b.PinValue
     })
     if ($settings.PSObject.Properties[$ExtId]) { $settings.PSObject.Properties.Remove($ExtId) }
     $settings | Add-Member -MemberType NoteProperty -Name $ExtId -Value $entry
+    foreach ($old in @(Get-SignarUnpackedId $b.Data)) {
+      if ($settings.PSObject.Properties[$old]) { $settings.PSObject.Properties.Remove($old) }
+      $settings | Add-Member -MemberType NoteProperty -Name $old -Value (New-Object PSObject -Property ([ordered]@{
+        installation_mode = 'removed'; blocked_install_message = $OldMark }))
+      Write-Output "$($b.Name): version anterior cargada desde carpeta, se quita ($old)"
+    }
     $json = $settings | ConvertTo-Json -Depth 20 -Compress
     New-ItemProperty -Path $base -Name 'ExtensionSettings' -Value $json -PropertyType String -Force | Out-Null
     Write-Output "$($b.Name): ExtensionSettings actualizada (anclada fija)"
