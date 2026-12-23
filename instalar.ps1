@@ -1,11 +1,11 @@
 <#
-  Signar Energy - Mesa de Ayuda: instala la extensión en Microsoft Edge y Google Chrome por política,
+  Signar Energy - Mesa de Ayuda: instala la extensión en Microsoft Edge por política,
   anclada fija en la barra de herramientas.
   Ejecutar como SYSTEM / administrador (SCCM). Compatible con Windows PowerShell 5.1.
 
-  Escribe dos políticas por navegador, sin tocar las extensiones que IT ya tenga configuradas:
+  Escribe dos políticas, sin tocar las extensiones que IT ya tenga configuradas:
     - ExtensionSettings: instalación forzada + URL de actualización + anclada fija.
-      Es un JSON único por navegador: se lee, se agrega/actualiza solo la entrada de Signar Energy
+      Es un JSON único: se lee, se agrega/actualiza solo la entrada de Signar Energy
       y se vuelve a escribir conservando el resto.
     - ExtensionInstallForcelist: respaldo; si una GPO pisa ExtensionSettings, la extensión
       se sigue instalando (sin anclar).
@@ -18,7 +18,6 @@
 #>
 param(
   [string]$EdgeBase   = 'HKLM:\SOFTWARE\Policies\Microsoft\Edge',
-  [string]$ChromeBase = 'HKLM:\SOFTWARE\Policies\Google\Chrome',
   [string]$UsersRoot  = "$env:SystemDrive\Users"
 )
 $ErrorActionPreference = 'Stop'
@@ -26,8 +25,7 @@ $ExtId     = 'injajdjomdpeglpdhikmgpalmimkghga'
 $UpdateUrl = 'https://itsignar.github.io/signar-energy-extension/update.xml'
 
 $Browsers = @(
-  @{ Name = 'Edge';   Base = $EdgeBase;   PinKey = 'toolbar_state'; PinValue = 'force_shown';  Data = 'Microsoft\Edge\User Data' },
-  @{ Name = 'Chrome'; Base = $ChromeBase; PinKey = 'toolbar_pin';   PinValue = 'force_pinned'; Data = 'Google\Chrome\User Data' }
+  @{ Name = 'Edge';   Base = $EdgeBase;   PinKey = 'toolbar_state'; PinValue = 'force_shown';  Data = 'Microsoft\Edge\User Data' }
 )
 
 # Marca para que desinstalar.ps1 reconozca las entradas "removed" creadas por este script.

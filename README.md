@@ -5,12 +5,12 @@
 <h1 align="center">Signar Energy · Mesa de Ayuda</h1>
 
 <p align="center">
-  Extensión para <b>Microsoft Edge</b> y <b>Google Chrome</b> para reportar problemas, pedir equipamiento y seguir tus tickets de la Mesa de Ayuda de Signar Energy sin entrar al portal.
+  Extensión para <b>Microsoft Edge</b> para reportar problemas, pedir equipamiento y seguir tus tickets de la Mesa de Ayuda de Signar Energy sin entrar al portal.
 </p>
 
 <p align="center">
   <img alt="Versión" src="https://img.shields.io/badge/versión-1.0.3-d2263a">
-  <img alt="Navegadores" src="https://img.shields.io/badge/Edge%20%7C%20Chrome-Manifest%20V3-ffbf47">
+  <img alt="Navegador" src="https://img.shields.io/badge/Microsoft%20Edge-Manifest%20V3-ffbf47">
   <img alt="Ingreso" src="https://img.shields.io/badge/ingreso-SSO%20Microsoft-555">
 </p>
 
@@ -30,7 +30,7 @@
 | 📦 **Necesito algo** | Equipamiento, notebook, PC de escritorio, telefonía móvil, SharePoint y carpetas compartidas, y otros pedidos. |
 | 📋 **Mis pedidos y reclamos** | Tus incidentes y pedidos abiertos, con su estado y el link al portal. |
 | 📎 **Adjuntos** | Elegí archivos, arrastralos, pegá una imagen con Ctrl+V o sacá una captura de la pestaña. |
-| ✅ **OA obligatoria** | Si el pedido requiere Orden de Autorización, no deja enviarlo sin el adjunto. |
+| ✅ **OA obligatoria** | Si el pedido requiere la aprobación (OA) de tu superior inmediato, no deja enviarlo sin adjuntarla. |
 | 🪟 **Ventana aparte** | Abrila en su propia ventana para que no se cierre al hacer clic afuera. |
 
 ¿No encontrás lo que necesitás? Llamá a la Mesa de Ayuda al **0800-222-1443** o entrá al [Portal de Servicios](https://signarenergy.service-now.com/sp).
@@ -46,7 +46,9 @@
 
 ## Instalación
 
-La instala el área de IT en los equipos de Signar Energy por política (`ExtensionInstallForcelist`); los usuarios no tienen que hacer nada. Se actualiza sola.
+La instala el área de IT en los equipos de Signar Energy por política, con SCCM, y queda anclada en la barra de Edge. Los usuarios no tienen que hacer nada, y se actualiza sola.
+
+IT la puede dar de baja cuando quiera, en un equipo o en todos, y Edge la quita solo. Los tickets no se ven afectados, porque están en ServiceNow.
 
 | Dato | Valor |
 |---|---|
@@ -58,6 +60,7 @@ La instala el área de IT en los equipos de Signar Energy por política (`Extens
 | Archivo | Para qué es |
 |---|---|
 | `index.html` | Política de privacidad (publicada en GitHub Pages) |
-| `update.xml` | Indica a Edge y Chrome cuál es la última versión |
+| `update.xml` | Indica a Edge cuál es la última versión |
+| `instalar.ps1` / `desinstalar.ps1` | Cargan y quitan la política de Edge en un equipo de la compañía (requieren administrador) |
 | `signar-energy-X.Y.Z.crx` | Extensión firmada de cada versión |
 | `imagenes/` | Logo y capturas |

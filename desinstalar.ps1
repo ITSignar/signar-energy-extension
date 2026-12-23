@@ -1,5 +1,6 @@
 <#
-  Signar Energy - Mesa de Ayuda: quita las políticas que instalan la extensión en Edge y Chrome.
+  Signar Energy - Mesa de Ayuda: quita las políticas que instalan la extensión en Edge.
+  También limpia Chrome, por si el equipo recibió una versión anterior del instalador que la ponía ahí.
   Saca solo la entrada de Signar Energy de ExtensionSettings y de ExtensionInstallForcelist;
   no toca las demás extensiones. El navegador la desinstala en el próximo refresco de políticas.
 #>
