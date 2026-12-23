@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img alt="Versión" src="https://img.shields.io/badge/versión-1.0.3-d2263a">
+  <img alt="Versión" src="https://img.shields.io/badge/versión-1.0.4-d2263a">
   <img alt="Navegador" src="https://img.shields.io/badge/Microsoft%20Edge-Manifest%20V3-ffbf47">
   <img alt="Ingreso" src="https://img.shields.io/badge/ingreso-SSO%20Microsoft-555">
 </p>
